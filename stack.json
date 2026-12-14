@@ -1,10 +1,11 @@
 {
   "version": 5,
-  "prev": "fb76de149da9b2b29f8513d60ceb547067664767",
-  "head": "1feaab1433ac6d1103fc24cf89cd9e324d62f537",
+  "prev": "378b0f116db69f10d1923d73f3d52b2edb44a1a1",
+  "head": "060dfb395ef1320142c122738fcd8f0cae3a3e2d",
   "applied": [
     "abs",
-    "clangwarn"
+    "clangwarn",
+    "cxx26"
   ],
   "unapplied": [],
   "hidden": [],
@@ -14,6 +15,9 @@
     },
     "clangwarn": {
       "oid": "1feaab1433ac6d1103fc24cf89cd9e324d62f537"
+    },
+    "cxx26": {
+      "oid": "060dfb395ef1320142c122738fcd8f0cae3a3e2d"
     }
   }
 }
