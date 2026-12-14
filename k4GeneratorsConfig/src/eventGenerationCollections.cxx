@@ -5,6 +5,17 @@
 #include <iostream>
 #include <sys/stat.h>
 
+namespace {
+std::string pathstring (const std::filesystem::path& p)
+{
+#if __cplusplus >= 202600
+  return p.native_encoded_string();
+#else
+  return p.string();
+#endif
+}
+}
+
 k4GeneratorsConfig::eventGenerationCollections::eventGenerationCollections() {}
 k4GeneratorsConfig::eventGenerationCollections::eventGenerationCollections(
     const eventGenerationCollections& theOriginal) {
@@ -44,24 +55,24 @@ void k4GeneratorsConfig::eventGenerationCollections::makeCollections(std::string
     if (!std::filesystem::is_directory(generatorPath))
       continue;
 
-    for (const auto& process : std::filesystem::directory_iterator(generatorPath.string())) {
+    for (const auto& process : std::filesystem::directory_iterator(pathstring(generatorPath))) {
       std::filesystem::path processPath = process.path();
       if (!std::filesystem::is_directory(processPath))
         continue;
 
       k4GeneratorsConfig::xsection* xsec = new k4GeneratorsConfig::xsection();
-      for (const auto& filename : std::filesystem::directory_iterator(processPath.string())) {
+      for (const auto& filename : std::filesystem::directory_iterator(pathstring(processPath))) {
         std::filesystem::path filenamePath = filename.path();
         if (!std::filesystem::is_regular_file(filenamePath))
           continue;
         // take care of the total cross section extracted from the EDM4HEP file
         if (filenamePath.extension() == ".edm4hep") {
-          std::cout << "eventGenerationCollections::Process: " << processPath.filename().string()
-                    << " File:" << filenamePath.filename().string() << std::endl;
-          xsec->setProcess(processPath.filename().string());
-          xsec->setFile(filenamePath.string());
+          std::cout << "eventGenerationCollections::Process: " << processPath.filename()
+                    << " File:" << filenamePath.filename() << std::endl;
+          xsec->setProcess(pathstring(processPath.filename()));
+          xsec->setFile(pathstring(filenamePath));
           // in some cases the generator name is not available, therefore derive from the filename
-          xsec->setGenerator(generatorPath.filename().string());
+          xsec->setGenerator(pathstring(generatorPath.filename()));
           std::cout << "Generator " << xsec->Generator() << " has been processed" << std::endl;
           m_xsectionCollection.push_back(*xsec);
           if (xsec->isValid())
@@ -71,20 +82,20 @@ void k4GeneratorsConfig::eventGenerationCollections::makeCollections(std::string
         }
       }
       // we need to keep xsec alive for the analysisHistos distributions
-      for (const auto& files : std::filesystem::directory_iterator(processPath.string())) {
+      for (const auto& files : std::filesystem::directory_iterator(pathstring(processPath))) {
         std::filesystem::path filenamePath = files.path();
         if (!std::filesystem::is_regular_file(filenamePath))
           continue;
         // take care of the analysisHistos distributions extracted from the .root (analysis output) file
         if (filenamePath.extension() == ".root") {
-          std::cout << "eventGenerationCollections::Process: " << processPath.filename().string()
-                    << " File: " << filenamePath.filename().string() << std::endl;
+          std::cout << "eventGenerationCollections::Process: " << processPath.filename()
+                    << " File: " << filenamePath.filename() << std::endl;
           k4GeneratorsConfig::analysisHistos* diffDist = new k4GeneratorsConfig::analysisHistos();
-          diffDist->setProcess(processPath.filename().string());
-          diffDist->setFile(filenamePath.string());
+          diffDist->setProcess(pathstring(processPath.filename()));
+          diffDist->setFile(pathstring(filenamePath));
           diffDist->setSQRTS(xsec->SQRTS());
           // in some cases the generator name is not available, therefore derive from the filename
-          diffDist->setGenerator(generatorPath.filename().string());
+          diffDist->setGenerator(pathstring(generatorPath.filename()));
           std::cout << "Generator " << diffDist->Generator() << " has been processed for analysisHistos distributions"
                     << std::endl;
           m_analysisHistosCollection.push_back(*diffDist);
